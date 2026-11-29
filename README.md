@@ -35,3 +35,9 @@ AI-powered career development platform guiding **School** and **College** studen
 =======
 # CareerPathAI
 >>>>>>> b5ddcc942bc7484c6dded00cbaadbb2ded16acd5
+
+#Video Link
+https://drive.google.com/file/d/1X8mPDmkhjCetuynog6sxul0lih8Qn9Dy/view?usp=sharing
+
+#Deployment Link
+https://careerpathai-4xo9.onrender.com
