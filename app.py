@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from flask import Flask, jsonify, render_template, request, session
+app = Flask(__name__)
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from config import Config
