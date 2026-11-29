@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CareerPath AI — Your Personal Career Companion
 
 AI-powered career development platform guiding **School** and **College** students from exploration and skill assessment to structured weekly/monthly roadmaps, DSA/mock tests, projects, eligible opportunities, and balanced learning.
@@ -31,3 +32,6 @@ AI-powered career development platform guiding **School** and **College** studen
 - **Opportunities for You**: Readiness % matching, eligibility notifications, and explicit Verified vs. Unverified deadline labels.
 - **Monthly Mind Check**: Private, non-diagnostic wellness reflection that scales study workload sustainably.
 - **Student Dashboard & AI Career Assistant**: Chart.js progress analytics and profile-aware career Q&A.
+=======
+# CareerPathAI
+>>>>>>> b5ddcc942bc7484c6dded00cbaadbb2ded16acd5
