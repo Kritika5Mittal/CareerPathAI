@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerPath AI — Your Personal Career Companion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- AUTHENTICATION PORTAL (Visible when signed out) -->
+  <div id="authPortal" class="auth-portal">
+    <div class="auth-wrapper">
+      <div class="auth-hero">
+        <div class="brand-badge">CP • CareerPath AI</div>
+        <h1>Your Personal Career Companion</h1>
+        <p>Personalized tech career discovery, skill-gap roadmaps, DSA mock tests, opportunity readiness, and balanced learning from school to college.</p>
+        <ul class="auth-highlights">
+          <li>Tailored tracks for <strong>School Students (Class 6–12)</strong> and <strong>College Students (Year 1–4)</strong></li>
+          <li>Weekly &amp; Monthly plans combining AI guidance + your own manual tasks</li>
+          <li>Readiness-checked internships, hackathons, and Monthly Mind Check</li>
+        </ul>
+      </div>
+
+      <div class="card auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="signin">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-tab="signup">Create Account</button>
+        </div>
+
+        <div id="authErrorBox" class="alert-error hidden" role="alert"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="signInForm" class="stack-list">
+          <div class="form-group">
+            <label for="siEmail">Email Address</label>
+            <input id="siEmail" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="siPassword">Password</label>
+            <input id="siPassword" type="password" required placeholder="Enter your password" />
+          </div>
+          <button type="submit" class="btn btn-primary">Sign In to CareerPath AI</button>
+
+          <div class="demo-divider"><span>Or preview with an optional demo account</span></div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline btn-sm" id="demoSchoolBtn">Preview School Demo</button>
+            <button type="button" class="btn btn-outline btn-sm" id="demoCollegeBtn">Preview College Demo</button>
+          </div>
+        </form>
+
+        <!-- SIGN UP & GUIDED ONBOARDING FORM -->
+        <form id="signUpForm" class="stack-list hidden">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="suName">Full Name *</label>
+              <input id="suName" type="text" required placeholder="Enter your name" />
+            </div>
+            <div class="form-group">
+              <label for="suEmail">Email Address *</label>
+              <input id="suEmail" type="email" required placeholder="you@example.com" />
+            </div>
+            <div class="form-group span-2">
+              <label for="suPassword">Create Password * (min 6 characters)</label>
+              <input id="suPassword" type="password" minlength="6" required placeholder="Choose a password" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Are you a School Student or a College Student? *</label>
+            <div class="track-selector">
+              <label class="track-option">
+                <input type="radio" name="suTrack" value="school" />
+                <div>
+                  <strong>School Student</strong>
+                  <span>Middle or Secondary School (Class 6–12)</span>
+                </div>
+              </label>
+              <label class="track-option">
+                <input type="radio" name="suTrack" value="college" />
+                <div>
+                  <strong>College Student</strong>
+                  <span>BTech, BCA, MCA, BSc CS, or Tech Degree</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div id="suTrackPrompt" class="subcard muted">
+            Select <strong>School Student</strong> or <strong>College Student</strong> above to answer your academic details.
+          </div>
+
+          <!-- SCHOOL ONLY FIELDS (Class, no Year) -->
+          <div id="suSchoolBlock" class="subcard form-grid hidden">
+            <div class="form-group">
+              <label for="suSchoolClass">Class / Grade *</label>
+              <select id="suSchoolClass">
+                <option value="">-- Select your Class --</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 10">Class 10</option>
+                <option value="Class 11">Class 11</option>
+                <option value="Class 12">Class 12</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="suSchoolBoard">Education Board</label>
+              <select id="suSchoolBoard">
+                <option value="">-- Select Board (optional) --</option>
+                <option value="CBSE">CBSE</option>
+                <option value="ICSE">ICSE</option>
+                <option value="State Board">State Board</option>
+                <option value="IB / Cambridge">IB / Cambridge</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="suSchoolName">School Name</label>
+              <input id="suSchoolName" type="text" placeholder="Your school name" />
+            </div>
+            <div class="form-group">
+              <label for="suSchoolSubjects">Favorite Subjects</label>
+              <input id="suSchoolSubjects" type="text" placeholder="e.g., Math, Science, Computer" />
+            </div>
+          </div>
+
+          <!-- COLLEGE ONLY FIELDS (Year & Degree, no Class) -->
+          <div id="suCollegeBlock" class="subcard form-grid hidden">
+            <div class="form-group">
+              <label for="suCollegeDegree">Degree *</label>
+              <select id="suCollegeDegree">
+                <option value="">-- Select your Degree --</option>
+                <option value="BTech / BE">BTech / BE</option>
+                <option value="BCA">BCA</option>
+                <option value="MCA">MCA</option>
+                <option value="BSc CS / IT">BSc CS / IT</option>
+                <option value="MSc / MTech">MSc / MTech</option>
+                <option value="Other Tech Degree">Other Tech Degree</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="suCollegeYear">Current Year *</label>
+              <select id="suCollegeYear">
+                <option value="">-- Select your Year --</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="suCollegeSem">Current Semester</label>
+              <select id="suCollegeSem">
+                <option value="">-- Select Semester (optional) --</option>
+                <option value="Sem 1">Sem 1</option>
+                <option value="Sem 2">Sem 2</option>
+                <option value="Sem 3">Sem 3</option>
+                <option value="Sem 4">Sem 4</option>
+                <option value="Sem 5">Sem 5</option>
+                <option value="Sem 6">Sem 6</option>
+                <option value="Sem 7">Sem 7</option>
+                <option value="Sem 8">Sem 8</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="suCollegeSpec">Specialization / Branch</label>
+              <input id="suCollegeSpec" type="text" placeholder="e.g., Computer Science, AI & ML, IT" />
+            </div>
+            <div class="form-group">
+              <label for="suCollegeName">College / University Name</label>
+              <input id="suCollegeName" type="text" placeholder="Your college or university" />
+            </div>
+            <div class="form-group">
+              <label for="suCollegeFocus">Career Preferences</label>
+              <input id="suCollegeFocus" type="text" placeholder="e.g., Internships, Hackathons, Placements" />
+            </div>
+          </div>
+
+          <!-- EXPLICIT STUDENT CHOICES (Nothing auto-assumed) -->
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label for="suCareerGoalSelect">What is your current Career Goal? *</label>
+              <select id="suCareerGoalSelect" required>
+                <option value="">-- Choose an option (or select Undecided) --</option>
+                <option value="Undecided">Undecided — Help me explore suitable careers</option>
+                <option value="Software & App Creator">Software &amp; App Creator (School Exploration)</option>
+                <option value="AI & Data Explorer">AI &amp; Data Explorer (School Exploration)</option>
+                <option value="Cybersecurity Defender">Cybersecurity Defender (School Exploration)</option>
+                <option value="Robotics & Hardware Maker">Robotics &amp; Hardware Maker (School Exploration)</option>
+                <option value="AI/ML & Backend Software Engineer">AI/ML &amp; Backend Software Engineer</option>
+                <option value="Full-Stack Web Developer">Full-Stack Web Developer</option>
+                <option value="Data Scientist & Analytics Engineer">Data Scientist &amp; Analytics Engineer</option>
+                <option value="Cybersecurity & Cloud Analyst">Cybersecurity &amp; Cloud Analyst</option>
+                <option value="__custom__">Other (Enter my own career goal)</option>
+              </select>
+              <input id="suCareerGoalCustom" type="text" class="hidden" placeholder="Type your specific career goal" />
+            </div>
+
+            <div class="form-group span-2">
+              <label>Select your Technology Interests (click any that apply)</label>
+              <div id="suInterestChips" class="chip-select-row"></div>
+              <input id="suInterestsCustom" type="text" placeholder="Or type extra interests (comma-separated)" />
+            </div>
+
+            <div class="form-group span-2">
+              <label>Select your Current Skills (click what you already know)</label>
+              <div id="suSkillChips" class="chip-select-row"></div>
+              <input id="suSkillsCustom" type="text" placeholder="Or type extra skills / languages (comma-separated)" />
+            </div>
+
+            <div class="form-group">
+              <label for="suStrengths">Areas of Strength</label>
+              <input id="suStrengths" type="text" placeholder="e.g., Math, problem solving, design" />
+            </div>
+            <div class="form-group">
+              <label for="suPrevProjects">Previous Projects / Activities</label>
+              <input id="suPrevProjects" type="text" placeholder="None yet, or describe briefly" />
+            </div>
+
+            <div class="form-group">
+              <label for="suHours">Available Study Time / Week *</label>
+              <select id="suHours" required>
+                <option value="">-- Select weekly hours --</option>
+                <option value="3">3 hours / week (Light)</option>
+                <option value="5">5 hours / week</option>
+                <option value="8">8 hours / week</option>
+                <option value="12">12 hours / week</option>
+                <option value="16">16 hours / week</option>
+                <option value="20">20+ hours / week</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="suPace">Preferred Learning Pace *</label>
+              <select id="suPace" required>
+                <option value="">-- Select learning pace --</option>
+                <option value="gentle">Gentle (Low pressure)</option>
+                <option value="balanced">Balanced</option>
+                <option value="intensive">Intensive</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="suMode">Preferred Learning Mode *</label>
+              <select id="suMode" required>
+                <option value="">-- Select learning mode --</option>
+                <option value="videos">Video Tutorials</option>
+                <option value="hands-on">Hands-On Projects</option>
+                <option value="reading">Reading &amp; Docs</option>
+                <option value="mixed">Mixed (Videos + Practice)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="suResourcePref">Study Platform Preference *</label>
+              <select id="suResourcePref" required>
+                <option value="">-- Select Free / Paid preference --</option>
+                <option value="free">Free Only (YouTube / Free Courses)</option>
+                <option value="paid">Paid Courses + YouTube</option>
+                <option value="both">Both Free &amp; Paid</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Create Account &amp; Build My CareerPath</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED APPLICATION SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">CP</div>
+        <div>
+          <h1>CareerPath AI</h1>
+          <p>Personal Career Companion</p>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="dashboard">Dashboard</button>
+        <button class="nav-item" data-view="profile">My Profile</button>
+        <button class="nav-item" data-view="careers">Career Explorer</button>
+        <button class="nav-item" data-view="skills">Skill Gap Analyzer</button>
+        <button class="nav-item" data-view="roadmap">Roadmap &amp; Plans</button>
+        <button class="nav-item" data-view="projects">Projects Lab</button>
+        <button class="nav-item" data-view="tests">Mock Tests &amp; DSA</button>
+        <button class="nav-item" data-view="opportunities">Opportunities for You</button>
+        <button class="nav-item" data-view="mindcheck">Monthly Mind Check</button>
+        <button class="nav-item" data-view="assistant">AI Career Assistant</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span id="aiModeBadge" class="badge badge-muted">Local Engine Ready</span>
+        <p class="tagline">"Start exploring early. Learn the right skills. Grow at your own pace."</p>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <span class="eyebrow" id="activeTrackLabel">Loading profile...</span>
+            <h2 id="viewTitle">Student Dashboard</h2>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="notif-pill" id="notifBellBtn" title="Eligible internships &amp; hackathons">
+            Eligible Alerts <span class="notif-count" id="notifCount">0</span>
+          </button>
+          <span class="account-pill" id="accountUserPill">--</span>
+          <button class="btn btn-outline btn-sm" id="signOutBtn">Sign Out</button>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden" role="status"></div>
+
+      <main class="view-container">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="hero-card">
+            <div>
+              <span class="badge badge-accent" id="dashGoalBadge">Goal: --</span>
+              <span class="badge badge-muted" id="dashLoadBadge">Study Pace: 100%</span>
+              <h3>Where am I right now, and what should I do next?</h3>
+              <p id="dashNextAction" class="hero-next">Loading your personalized next step...</p>
+            </div>
+            <div class="hero-cta">
+              <button class="btn btn-primary" data-jump="roadmap">Go to Study Plan</button>
+              <button class="btn btn-outline" data-jump="assistant">Ask AI Companion</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <span class="kpi-label">Career Readiness</span>
+              <strong class="kpi-value" id="kpiReadiness">--%</strong>
+              <span class="kpi-sub">Skills, tasks, projects &amp; tests</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Skills Completed</span>
+              <strong class="kpi-value" id="kpiSkills">0 / 0</strong>
+              <span class="kpi-sub" id="kpiSkillsRemaining">0 remaining</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Projects Completed</span>
+              <strong class="kpi-value" id="kpiProjects">0 / 0</strong>
+              <span class="kpi-sub">Practical portfolio builds</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Monthly Mind Check</span>
+              <strong class="kpi-value" id="kpiMindCheck">Due</strong>
+              <span class="kpi-sub" id="kpiTestAvg">Assessment Avg: --%</span>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <h4>Skill Coverage</h4>
+              <canvas id="skillsChart"></canvas>
+            </div>
+            <div class="card chart-card">
+              <h4>Weekly &amp; Monthly Task Progress</h4>
+              <canvas id="plansChart"></canvas>
+            </div>
+            <div class="card chart-card">
+              <h4>Mock Test Performance</h4>
+              <canvas id="assessmentsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <h4>Upcoming Learning Tasks</h4>
+                <button class="btn btn-link" data-jump="roadmap">View All &rarr;</button>
+              </div>
+              <div id="dashUpcomingTasks" class="stack-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h4>Eligible Opportunity Notifications</h4>
+                <button class="btn btn-link" data-jump="opportunities">Explore All &rarr;</button>
+              </div>
+              <div id="dashNotifications" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PROFILE SETTINGS (Strict School Class vs College Year) -->
+        <section id="view-profile" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>My Student Profile</h3>
+                <p class="muted">Update your academic details, skills, interests, or career goal anytime—your roadmap adapts automatically.</p>
+              </div>
+            </div>
+
+            <form id="profileForm" class="stack-list">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="pfName">Full Name *</label>
+                  <input id="pfName" type="text" required />
+                </div>
+                <div class="form-group">
+                  <label for="pfTrack">Student Category *</label>
+                  <select id="pfTrack">
+                    <option value="school">School Student</option>
+                    <option value="college">College Student</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- SCHOOL PROFILE FIELDS -->
+              <div id="pfSchoolBlock" class="subcard form-grid hidden">
+                <div class="form-group">
+                  <label for="pfSchoolClass">Class / Grade *</label>
+                  <select id="pfSchoolClass">
+                    <option value="">-- Select Class --</option>
+                    <option value="Class 6">Class 6</option>
+                    <option value="Class 7">Class 7</option>
+                    <option value="Class 8">Class 8</option>
+                    <option value="Class 9">Class 9</option>
+                    <option value="Class 10">Class 10</option>
+                    <option value="Class 11">Class 11</option>
+                    <option value="Class 12">Class 12</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pfSchoolBoard">Education Board</label>
+                  <input id="pfSchoolBoard" type="text" placeholder="CBSE / ICSE / State Board" />
+                </div>
+                <div class="form-group">
+                  <label for="pfSchoolName">School Name</label>
+                  <input id="pfSchoolName" type="text" placeholder="School name" />
+                </div>
+                <div class="form-group">
+                  <label for="pfSchoolSubjects">Subjects &amp; Academic Interests</label>
+                  <input id="pfSchoolSubjects" type="text" placeholder="Mathematics, Computer Science, Physics" />
+                </div>
+              </div>
+
+              <!-- COLLEGE PROFILE FIELDS -->
+              <div id="pfCollegeBlock" class="subcard form-grid hidden">
+                <div class="form-group">
+                  <label for="pfCollegeDegree">Degree *</label>
+                  <select id="pfCollegeDegree">
+                    <option value="">-- Select Degree --</option>
+                    <option value="BTech / BE">BTech / BE</option>
+                    <option value="BCA">BCA</option>
+                    <option value="MCA">MCA</option>
+                    <option value="BSc CS / IT">BSc CS / IT</option>
+                    <option value="MSc / MTech">MSc / MTech</option>
+                    <option value="Other Tech Degree">Other Tech Degree</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pfCollegeYear">Current Year *</label>
+                  <select id="pfCollegeYear">
+                    <option value="">-- Select Year --</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pfCollegeSem">Current Semester</label>
+                  <select id="pfCollegeSem">
+                    <option value="">-- Select Semester --</option>
+                    <option value="Sem 1">Sem 1</option>
+                    <option value="Sem 2">Sem 2</option>
+                    <option value="Sem 3">Sem 3</option>
+                    <option value="Sem 4">Sem 4</option>
+                    <option value="Sem 5">Sem 5</option>
+                    <option value="Sem 6">Sem 6</option>
+                    <option value="Sem 7">Sem 7</option>
+                    <option value="Sem 8">Sem 8</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pfCollegeSpec">Specialization / Branch</label>
+                  <input id="pfCollegeSpec" type="text" placeholder="Computer Science & Engineering" />
+                </div>
+                <div class="form-group">
+                  <label for="pfCollegeName">College / University</label>
+                  <input id="pfCollegeName" type="text" placeholder="College or university name" />
+                </div>
+                <div class="form-group">
+                  <label for="pfCollegeFocus">Career Preferences</label>
+                  <input id="pfCollegeFocus" type="text" placeholder="Internships, Hackathons, Placements" />
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="pfCareerGoal">Career Goal *</label>
+                  <input id="pfCareerGoal" type="text" required placeholder="e.g., AI/ML Engineer or Undecided" />
+                </div>
+                <div class="form-group">
+                  <label for="pfStrengths">Areas of Strength</label>
+                  <input id="pfStrengths" type="text" placeholder="Logical puzzles, coding, communication" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="pfInterests">Technology Interests (comma-separated)</label>
+                  <input id="pfInterests" type="text" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="pfSkills">Current Skills &amp; Experience (comma-separated)</label>
+                  <input id="pfSkills" type="text" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="pfProjects">Previous Projects / Activities</label>
+                  <input id="pfProjects" type="text" />
+                </div>
+                <div class="form-group">
+                  <label for="pfHours">Available Study Hours / Week *</label>
+                  <input id="pfHours" type="number" min="1" max="60" required />
+                </div>
+                <div class="form-group">
+                  <label for="pfPace">Preferred Learning Pace *</label>
+                  <select id="pfPace">
+                    <option value="gentle">Gentle (Low pressure)</option>
+                    <option value="balanced">Balanced</option>
+                    <option value="intensive">Intensive</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pfMode">Preferred Learning Mode *</label>
+                  <select id="pfMode">
+                    <option value="videos">Video Tutorials</option>
+                    <option value="hands-on">Hands-On Projects</option>
+                    <option value="reading">Reading &amp; Docs</option>
+                    <option value="mixed">Mixed</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="pfResourcePref">Study Platform Preference *</label>
+                  <select id="pfResourcePref">
+                    <option value="free">Free Only (YouTube / Free Courses)</option>
+                    <option value="paid">Paid Courses + YouTube</option>
+                    <option value="both">Both Free &amp; Paid</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Profile &amp; Adapt Roadmap</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. CAREER EXPLORER -->
+        <section id="view-careers" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>AI-Based Career Exploration</h3>
+                <p id="careerGuidanceNote" class="muted">Explore paths suited to your track, interests, and skills.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="refreshCareersBtn">Refresh Recommendations</button>
+            </div>
+            <div id="careerCards" class="cards-grid"></div>
+          </div>
+
+          <div class="card">
+            <h4>Compare Recommended Career Options</h4>
+            <div class="table-wrap">
+              <table id="careerCompareTable" class="data-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. SKILL GAP ANALYZER -->
+        <section id="view-skills" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>AI-Powered Skill Assessment &amp; Gap Analysis</h3>
+                <p class="muted">Benchmark your current knowledge against your target career requirements.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="startSkillQuizBtn">Start / Retake Diagnostic</button>
+            </div>
+            <div id="skillQuizContainer"></div>
+            <div id="skillResultContainer"></div>
+          </div>
+        </section>
+
+        <!-- 5. ROADMAP & WEEKLY/MONTHLY PLANS -->
+        <section id="view-roadmap" class="view">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3>Personalized Learning Roadmap</h3>
+                <p class="muted">Combine AI-planned milestones with your own manual study tasks and tailored YouTube/course platforms.</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-sm btn-primary period-btn" data-period="weekly">Weekly Plan</button>
+                <button class="btn btn-sm btn-outline period-btn" data-period="monthly">Monthly Plan</button>
+                <button class="btn btn-sm btn-outline" id="regenRoadmapBtn">Regenerate AI Tasks</button>
+                <button class="btn btn-sm btn-accent" id="toggleManualTaskBtn">+ Add Manual Task</button>
+              </div>
+            </div>
+
+            <form id="manualTaskForm" class="subcard hidden">
+              <h4>Add Custom Manual Task</h4>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="mtTopic">Topic *</label>
+                  <input id="mtTopic" type="text" required placeholder="e.g., Binary Search Practice" />
+                </div>
+                <div class="form-group">
+                  <label for="mtMinutes">Estimated Minutes</label>
+                  <input id="mtMinutes" type="number" min="15" max="360" value="60" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="mtObjective">Learning Objective</label>
+                  <input id="mtObjective" type="text" placeholder="What should you achieve?" />
+                </div>
+                <div class="form-group">
+                  <label for="mtResourceName">Study Platform / Channel</label>
+                  <input id="mtResourceName" type="text" placeholder="e.g., NeetCode YouTube" />
+                </div>
+                <div class="form-group">
+                  <label for="mtResourceUrl">Platform Link (optional)</label>
+                  <input id="mtResourceUrl" type="url" placeholder="https://..." />
+                </div>
+                <div class="form-actions span-2">
+                  <button type="submit" class="btn btn-primary btn-sm">Add to Plan</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="roadmapTasksList" class="stack-list"></div>
+          </div>
+
+          <!-- Adaptive Revision Tasks (auto-injected by AI after weak test areas) -->
+          <div class="card" id="revisionTasksCard" style="display:none;">
+            <div class="card-header">
+              <div>
+                <h4>🔁 Adaptive Revision Tasks</h4>
+                <p class="muted">These topics were automatically added based on your weak areas in recent tests. Revisit them before your next test.</p>
+              </div>
+            </div>
+            <div id="revisionTasksList" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- 6. PROJECTS LAB -->
+        <section id="view-projects" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Practical Project Recommendations</h3>
+                <p class="muted">Beginner, intermediate, and advanced projects matched to your level and portfolio goals.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="refreshProjectsBtn">Recommend Projects</button>
+            </div>
+            <div id="projectsList" class="cards-grid"></div>
+          </div>
+        </section>
+
+        <!-- 7. MOCK TESTS & DSA PREP -->
+        <section id="view-tests" class="view">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3>Weekly &amp; Monthly Mock Tests + DSA Coding Prep</h3>
+                <p class="muted">Assessments adapt to completed tasks and include Python DSA coding challenges for college interview preparation.</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-primary btn-sm" id="genWeeklyTestBtn">Generate Weekly Test</button>
+                <button class="btn btn-outline btn-sm" id="genMonthlyTestBtn">Generate Monthly Test</button>
+              </div>
+            </div>
+
+            <!-- Topic Picker (shown before generating a test) -->
+            <div id="topicPickerArea" class="subcard hidden">
+              <h4>📌 Choose Topics to Test</h4>
+              <p class="muted">Select one or more topics from your roadmap tasks. The AI will generate questions specifically for your chosen topics.</p>
+              <div id="topicChips" class="chip-select-row"></div>
+              <p id="topicPickerEmpty" class="muted hidden">No completed or in-progress tasks found yet. Complete some roadmap tasks first, then generate a test!</p>
+              <div class="btn-group" style="margin-top:0.75rem;">
+                <button class="btn btn-primary btn-sm" id="confirmTopicsBtn">Generate Test with Selected Topics</button>
+                <button class="btn btn-outline btn-sm" id="cancelTopicBtn">Cancel</button>
+              </div>
+            </div>
+
+            <div id="activeTestArea"></div>
+            <div id="testHistoryArea" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- 8. OPPORTUNITIES FOR YOU -->
+        <section id="view-opportunities" class="view">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3>Opportunities for You &amp; Readiness Analysis</h3>
+                <p class="muted">Unverified or sample cycle deadlines are explicitly flagged. Readiness guides preparation and does not guarantee selection.</p>
+              </div>
+              <select id="oppFilterSelect" class="select-input">
+                <option value="all">All Types</option>
+                <option value="internship">Internships</option>
+                <option value="hackathon">Hackathons</option>
+                <option value="competition">Competitions</option>
+                <option value="research">Research</option>
+                <option value="workshop">Workshops</option>
+                <option value="certification">Certifications</option>
+                <option value="stem_event">STEM Events</option>
+              </select>
+            </div>
+            <div id="opportunitiesList" class="cards-grid"></div>
+          </div>
+        </section>
+
+        <!-- 9. MONTHLY MIND CHECK -->
+        <section id="view-mindcheck" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Monthly Mind Check</h3>
+                <p class="muted">A private, voluntary, non-diagnostic monthly reflection to promote healthy study-life balance.</p>
+              </div>
+              <span class="badge badge-accent" id="mindCheckMonthBadge">--</span>
+            </div>
+
+            <div class="notice-box" id="mindPrivacyNotice">
+              Supportive, private, and non-diagnostic: this reflection helps pace your workload and does not diagnose any condition.
+            </div>
+
+            <form id="mindCheckForm" class="sliders-grid">
+              <label class="slider-row">
+                <span>Academic / Career Stress (1 Low — 5 High): <strong id="valStress">3</strong></span>
+                <input type="range" id="mcStress" min="1" max="5" value="3" />
+              </label>
+              <label class="slider-row">
+                <span>Motivation Towards Learning (1 Low — 5 High): <strong id="valMotivation">3</strong></span>
+                <input type="range" id="mcMotivation" min="1" max="5" value="3" />
+              </label>
+              <label class="slider-row">
+                <span>Study-Life Balance (1 Poor — 5 Great): <strong id="valBalance">3</strong></span>
+                <input type="range" id="mcBalance" min="1" max="5" value="3" />
+              </label>
+              <label class="slider-row">
+                <span>Sleep &amp; Rest Routine (1 Poor — 5 Great): <strong id="valSleep">3</strong></span>
+                <input type="range" id="mcSleep" min="1" max="5" value="3" />
+              </label>
+              <label class="slider-row">
+                <span>Feeling Overwhelmed (1 Never — 5 Often): <strong id="valOverwhelmed">2</strong></span>
+                <input type="range" id="mcOverwhelmed" min="1" max="5" value="2" />
+              </label>
+              <label class="slider-row">
+                <span>Confidence Managing Responsibilities (1 Low — 5 High): <strong id="valConfidence">3</strong></span>
+                <input type="range" id="mcConfidence" min="1" max="5" value="3" />
+              </label>
+              <label class="slider-row">
+                <span>Overall Emotional Well-Being (1 Low — 5 High): <strong id="valWellbeing">4</strong></span>
+                <input type="range" id="mcWellbeing" min="1" max="5" value="4" />
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Monthly Reflection &amp; Balance Plan</button>
+              </div>
+            </form>
+
+            <div id="mindCheckSummary" class="subcard hidden"></div>
+          </div>
+        </section>
+
+        <!-- 10. AI CAREER ASSISTANT -->
+        <section id="view-assistant" class="view">
+          <div class="card chat-card">
+            <div class="card-header">
+              <div>
+                <h3>AI Career Assistant</h3>
+                <p class="muted">Ask anything about careers, next skills, mock test revision, projects, hackathons, or study balance.</p>
+              </div>
+            </div>
+
+            <div class="prompt-chips">
+              <button class="chip" data-prompt="Which technology career is suitable for me?">Which career suits me?</button>
+              <button class="chip" data-prompt="What should I learn next?">What should I learn next?</button>
+              <button class="chip" data-prompt="What should I revise before my next mock test?">What to revise?</button>
+              <button class="chip" data-prompt="Which hackathons or internships am I eligible for?">Eligible opportunities?</button>
+              <button class="chip" data-prompt="How can I manage my learning workload without burnout?">Manage workload</button>
+            </div>
+
+            <div id="chatMessages" class="chat-messages"></div>
+
+            <form id="chatForm" class="chat-input-row">
+              <input id="chatInput" type="text" required placeholder="Ask your personal career companion..." />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
